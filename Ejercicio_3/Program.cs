@@ -18,16 +18,13 @@ class ArbolBinario
 {
     public Nodo Raiz;
 
-    // Pedimos los valores al usuario para armar el arbol manualmente
+    // Insertar correctamente en un Árbol Binario de Búsqueda (BST)
     public Nodo Insertar(Nodo nodo, int valor)
     {
         if (nodo == null)
             return new Nodo(valor);
 
-        Console.WriteLine($"¿Insertar {valor} a la izquierda (I) o derecha (D) de {nodo.Valor}?");
-        char dir = char.Parse(Console.ReadLine().ToUpper());
-
-        if (dir == 'I')
+        if (valor < nodo.Valor)
             nodo.Izquierdo = Insertar(nodo.Izquierdo, valor);
         else
             nodo.Derecho = Insertar(nodo.Derecho, valor);
@@ -35,8 +32,14 @@ class ArbolBinario
         return nodo;
     }
 
-    //Contar pares e impares
+    // Método para sumar todos los valores del árbol (recursivo)
+    public int SumarValores(Nodo nodo)
+    {
+        if (nodo == null) return 0;
+        return nodo.Valor + SumarValores(nodo.Izquierdo) + SumarValores(nodo.Derecho);
+    }
 
+    // Contar pares e impares
     public void ContarParesImpares(Nodo nodo, ref int pares, ref int impares)
     {
         if (nodo == null) return;
@@ -49,6 +52,17 @@ class ArbolBinario
         ContarParesImpares(nodo.Izquierdo, ref pares, ref impares);
         ContarParesImpares(nodo.Derecho, ref pares, ref impares);
     }
+
+    // Recorrido Postorden
+    public void Postorden(Nodo nodo)
+    {
+        if (nodo != null)
+        {
+            Postorden(nodo.Izquierdo);
+            Postorden(nodo.Derecho);
+            Console.Write(nodo.Valor + " ");
+        }
+    }
 }
 
 class Program
@@ -57,7 +71,7 @@ class Program
     {
         ArbolBinario arbol = new ArbolBinario();
 
-        // Construcción del árbol
+        // Construcción del árbol BST
         Console.WriteLine("Ingrese el valor de la raíz: ");
         arbol.Raiz = new Nodo(int.Parse(Console.ReadLine()));
 
@@ -71,13 +85,19 @@ class Program
             arbol.Raiz = arbol.Insertar(arbol.Raiz, valor);
         }
 
-        //Seccion donde contamos pares e impares
+        // Sumar valores del árbol
+        int suma = arbol.SumarValores(arbol.Raiz);
 
+        // Contar pares e impares
         int pares = 0, impares = 0;
-
         arbol.ContarParesImpares(arbol.Raiz, ref pares, ref impares);
 
-        Console.WriteLine($"\nNodos pares: {pares}");
+        // Mostrar resultados
+        Console.WriteLine("\nRecorrido Postorden:");
+        arbol.Postorden(arbol.Raiz);
+
+        Console.WriteLine($"\n\nSuma total de valores: {suma}");
+        Console.WriteLine($"Nodos pares: {pares}");
         Console.WriteLine($"Nodos impares: {impares}");
 
         Console.WriteLine("\nProceso finalizado.");
